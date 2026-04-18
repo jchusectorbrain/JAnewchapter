@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Before You Go</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0d1229 100%);
+            color: #e8e8f0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Starfield Background */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Pink Stars */
+        .pink-star {
+            background: #ffb6c1;
+            box-shadow: 0 0 10px #ffb6c1;
+        }
+
+        /* Floating Hearts */
+        .floating-heart {
+            position: fixed;
+            font-size: 20px;
+            color: #ff69b4;
+            opacity: 0.3;
+            animation: float 6s infinite ease-in-out;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Music Player */
+        .music-player {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            font-size: 2rem;
+            color: #ffb6c1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .music-player:hover {
+            background: rgba(255, 182, 193, 0.2);
+            transform: scale(1.1);
+        }
+
+        .music-player.playing {
+            animation: musicPulse 1s infinite;
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Main Content */
+        .content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 2s forwards;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ffb6c1;
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.5);
+            line-height: 1.4;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            max-width: 600px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chapter Styles */
+        .chapter {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .chapter.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+
+        .chapter-title {
+            font-size: 2.5rem;
+            color: #ffb6c1;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(255, 182, 193, 0.3);
+        }
+
+        .chapter-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        /* Photo Card */
+        .photo-card {
+            background: transparent;
+            backdrop-filter: none;
+            border-radius: 20px;
+            padding: 0;
+            max-width: 700px;
+            width: 100%;
+            border: none;
+            box-shadow: none;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Countdown Section */
+        .countdown-section {
+            text-align: center;
+        }
+
+        .countdown-title {
+            font-size: 2.5rem;
+            color: #ffb6c1;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .countdown-title:hover {
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.5);
+        }
+
+        .countdown-timer {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .countdown-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            min-width: 120px;
+        }
+
+        .countdown-value {
+            font-size: 2.5rem;
+            color: #ffb6c1;
+            font-weight: bold;
+        }
+
+        .countdown-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        /* Secret Message */
+        .secret-message {
+            display: none;
+            font-size: 2rem;
+            color: #ff69b4;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Final Message Section */
+        .final-message {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .final-message h2 {
+            font-size: 2.5rem;
+            color: #ffb6c1;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(255, 182, 193, 0.3);
+        }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            border: 1px solid rgba(255, 182, 193, 0.2);
+            min-height: 300px;
+        }
+
+        .message-box p {
+            font-size: 1.1rem;
+            line-height: 2;
+            opacity: 0.9;
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 182, 193, 0.5);
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+            z-index: 100;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .chapter-title {
+                font-size: 1.8rem;
+            }
+
+            .countdown-timer {
+                gap: 15px;
+            }
+
+            .countdown-item {
+                min-width: 100px;
+                padding: 15px 20px;
+            }
+
+            .countdown-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Starfield Background -->
+    <div class="starfield" id="starfield"></div>
+
+    <!-- Floating Hearts -->
+    <div id="hearts"></div>
+
+    <!-- Music Player -->
+    <div class="music-player" id="musicPlayer">
+        🎵
+    </div>
+
+    <!-- Hidden Audio Element -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator" id="scrollIndicator">↓</div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Before You Go</h1>
+            <p>Hope these help keep me in your thoughts</p>
+        </section>
+
+        <!-- Chapter 1: Where It All Began -->
+        <section class="chapter" data-chapter="1">
+            <h2 class="chapter-title">Where It All Began</h2>
+            <p class="chapter-subtitle">The start of something beautiful</p>
+            <div class="photo-card">
+                <img src="photo1.jpg" alt="Where we first met" onerror="this.src='https://via.placeholder.com/600x400/1a1f3a/ffb6c1?text=Your+Photo+Here'">
+            </div>
+        </section>
+
+        <!-- Chapter 2: Our First Adventure -->
+        <section class="chapter" data-chapter="2">
+            <h2 class="chapter-title">Our First Adventure</h2>
+            <p class="chapter-subtitle">Memories that stay forever</p>
+            <div class="photo-card">
+                <img src="photo2.jpg" alt="Our first trip" onerror="this.src='https://via.placeholder.com/600x400/1a1f3a/ffb6c1?text=Your+Photo+Here'">
+            </div>
+        </section>
+
+        <!-- Chapter 3: Little Moments -->
+        <section class="chapter" data-chapter="3">
+            <h2 class="chapter-title">Little Moments</h2>
+            <p class="chapter-subtitle">Simple joys, shared moments</p>
+            <div class="photo-card">
+                <img src="photo3.jpg" alt="Little moments" onerror="this.src='https://via.placeholder.com/600x400/1a1f3a/ffb6c1?text=Your+Photo+Here'">
+            </div>
+        </section>
+
+        <!-- Chapter 4: Christmas Magic -->
+        <section class="chapter" data-chapter="4">
+            <h2 class="chapter-title">Christmas Magic</h2>
+            <p class="chapter-subtitle">Winter nights, warm hearts</p>
+            <div class="photo-card">
+                <img src="photo4.jpg" alt="Christmas together" onerror="this.src='https://via.placeholder.com/600x400/1a1f3a/ffb6c1?text=Your+Photo+Here'">
+            </div>
+        </section>
+
+        <!-- Chapter 5: Unforgettable -->
+        <section class="chapter" data-chapter="5">
+            <h2 class="chapter-title">Unforgettable</h2>
+            <p class="chapter-subtitle">A moment to treasure</p>
+            <div class="photo-card">
+                <img src="photo5.jpg" alt="Unforgettable moment" onerror="this.src='https://via.placeholder.com/600x400/1a1f3a/ffb6c1?text=Your+Photo+Here'">
+            </div>
+        </section>
+
+        <!-- Chapter 6: The Last Day Before You Go -->
+        <section class="chapter" data-chapter="6">
+            <h2 class="chapter-title">The Last Day Before You Go</h2>
+            <p class="chapter-subtitle">Cherishing every second</p>
+            <div class="photo-card">
+                <img src="photo6.jpg" alt="Last day together" onerror="this.src='https://via.placeholder.com/600x400/1a1f3a/ffb6c1?text=Your+Photo+Here'">
+            </div>
+        </section>
+
+        <!-- Chapter 7: Counting Down to You -->
+        <section class="chapter countdown-section" data-chapter="7">
+            <h2 class="chapter-title countdown-title" id="countdownTitle">Counting Down to You</h2>
+            <p class="chapter-subtitle">Every second brings me closer to seeing you again</p>
+
+            <div class="countdown-timer" id="countdownTimer">
+                <div class="countdown-item">
+                    <div class="countdown-value" id="days">XX</div>
+                    <div class="countdown-label">Days</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="hours">YY</div>
+                    <div class="countdown-label">Hours</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="minutes">00</div>
+                    <div class="countdown-label">Minutes</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="countdown-value" id="seconds">00</div>
+                    <div class="countdown-label">Seconds</div>
+                </div>
+            </div>
+
+            <div class="secret-message" id="secretMessage">
+                We did it ❤️, together!
+            </div>
+        </section>
+
+        <!-- Chapter 8: My Heart to Yours -->
+        <section class="final-message" data-chapter="8">
+            <h2>My Heart to Yours</h2>
+            <div class="message-box">
+                <p>My dear Art,</p>
+                <p style="margin-top: 20px;">
+                    Every time I think about everything you've done for me, I feel like I'm the luckiest person in the world.
+                </p>
+                <p style="margin-top: 20px;">
+                    In our life, you've always taken on multiple roles — like a BFF who makes me laugh, a tech team that helps me grow, a life advisor who shares experiences, and most importantly, a loving and caring boyfriend who takes good care of me.
+                </p>
+                <p style="margin-top: 20px;">
+                    You often say that there might be someone like "Mr. Lin from Taichung" who could be a better model, but I've never thought that way.
+                </p>
+                <p style="margin-top: 20px;">
+                    I truly love the time we spend together, even when small arguments happen occasionally. What makes me happy is that afterwards, we are always willing to face the issues, sit down, and talk things through with open hearts.
+                </p>
+                <p style="margin-top: 20px;">
+                    I'm really grateful that you came into my life, and I feel excited about our future together.
+                </p>
+                <p style="margin-top: 20px;">
+                    I hope this short separation will pass in the blink of an eye, and what comes next will be even more beautiful chapters of J&A.
+                </p>
+                <p style="margin-top: 30px; color: #ffb6c1; font-style: italic;">
+                    Forever yours,<br>
+                    Julia
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Create Starfield
+        function createStars() {
+            const starfield = document.getElementById('starfield');
+            const numberOfStars = 150;
+
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.className = Math.random() > 0.8 ? 'star pink-star' : 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starfield.appendChild(star);
+            }
+        }
+
+        // Create Floating Hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            const numberOfHearts = 8;
+            const heartSymbols = ['❤️', '💕', '💗', '💖'];
+
+            for (let i = 0; i < numberOfHearts; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        // Scroll Animation
+        function handleScrollAnimation() {
+            const chapters = document.querySelectorAll('.chapter');
+
+            chapters.forEach(chapter => {
+                const rect = chapter.getBoundingClientRect();
+                const isVisible = rect.top < window.innerHeight * 0.75;
+
+                if (isVisible) {
+                    chapter.classList.add('visible');
+                }
+            });
+
+            // Hide scroll indicator after scrolling
+            const scrollIndicator = document.getElementById('scrollIndicator');
+            if (window.scrollY > 100) {
+                scrollIndicator.style.opacity = '0';
+            } else {
+                scrollIndicator.style.opacity = '1';
+            }
+        }
+
+        // Countdown Timer
+        function updateCountdown() {
+            const minutesElem = document.getElementById('minutes');
+            const secondsElem = document.getElementById('seconds');
+
+            // Get current time
+            const now = new Date();
+
+            // Calculate minutes and seconds for today (hours stays YY)
+            const minutes = String(59 - now.getMinutes()).padStart(2, '0');
+            const seconds = String(59 - now.getSeconds()).padStart(2, '0');
+
+            minutesElem.textContent = minutes;
+            secondsElem.textContent = seconds;
+        }
+
+        // Secret Easter Egg - Click title 3 times
+        let clickCount = 0;
+        let clickTimer;
+
+        document.getElementById('countdownTitle').addEventListener('click', function() {
+            clickCount++;
+
+            clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => {
+                clickCount = 0;
+            }, 2000);
+
+            if (clickCount === 3) {
+                const countdownTimer = document.getElementById('countdownTimer');
+                const secretMessage = document.getElementById('secretMessage');
+
+                countdownTimer.style.display = 'none';
+                secretMessage.style.display = 'block';
+
+                clickCount = 0;
+            }
+        });
+
+        // Music Player Controls
+        const musicPlayer = document.getElementById('musicPlayer');
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlaying = false;
+
+        musicPlayer.addEventListener('click', function() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicPlayer.classList.remove('playing');
+                musicPlayer.textContent = '🎵';
+            } else {
+                bgMusic.play();
+                musicPlayer.classList.add('playing');
+                musicPlayer.textContent = '🎶';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // Try to autoplay music
+        document.addEventListener('DOMContentLoaded', function() {
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicPlayer.classList.add('playing');
+                musicPlayer.textContent = '🎶';
+            }).catch(() => {
+                isPlaying = false;
+                musicPlayer.textContent = '🎵';
+            });
+        });
+
+        // Play music on first interaction
+        let hasStarted = false;
+        document.addEventListener('click', function() {
+            if (!hasStarted && !isPlaying) {
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    musicPlayer.classList.add('playing');
+                    musicPlayer.textContent = '🎶';
+                    hasStarted = true;
+                }).catch(() => {});
+            }
+        }, { once: true });
+
+        // Initialize
+        createStars();
+        createHearts();
+        handleScrollAnimation();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        window.addEventListener('scroll', handleScrollAnimation);
+    </script>
+</body>
+</html>
